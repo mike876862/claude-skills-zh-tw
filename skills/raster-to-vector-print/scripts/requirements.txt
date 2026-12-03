@@ -1,0 +1,8 @@
+# Core (required)
+opencv-python>=4.8     # Apache-2.0
+numpy>=1.24            # BSD-3-Clause
+
+# Optional
+cairosvg>=2.7          # LGPL-3.0 — svg_to_pdf.py engine (needs the cairo C library)
+pymupdf>=1.23          # AGPL-3.0 (or Artifex commercial) — tac_scan.py PDF/.ai input
+pillow>=10             # MIT-CMU (HPND) — tac_scan.py CMYK image input

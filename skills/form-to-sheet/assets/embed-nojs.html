@@ -1,0 +1,24 @@
+<!-- form-to-sheet 備案：網站不准放 script 時才用這一段。把 action 換成 /exec 網址。訪客送出後會先到一個 Google 的「已收到」頁，再按一下才到下一頁。 -->
+<div class="fts-wrap">
+<style>
+.fts-wrap{max-width:560px;margin:0 auto}
+.fts-form{display:block;font:inherit}
+.fts-field{margin:0 0 18px}
+.fts-field label{display:block;margin:0 0 6px;font-weight:600}
+.fts-req{color:#c0392b}
+.fts-field input:not([type=checkbox]):not([type=radio]),.fts-field textarea,.fts-field select{box-sizing:border-box;width:100%;padding:12px 14px;font:inherit;font-size:16px;color:inherit;background:#fff;border:1px solid #c4c7c5;border-radius:8px}
+.fts-check label{display:flex;gap:8px;align-items:flex-start;margin:0 0 8px;font-weight:400}
+.fts-check input{flex:none;width:auto;margin-top:.35em}
+.fts-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.fts-submit{box-sizing:border-box;width:100%;padding:14px 20px;font:inherit;font-size:17px;font-weight:700;color:#fff;background:#1a73e8;border:0;border-radius:8px;cursor:pointer}
+</style>
+<form class="fts-form" action="把這裡換成 /exec 網址" method="post" target="_top" accept-charset="UTF-8">
+<div class="fts-field"><label for="fts-name">姓名 <span class="fts-req">*</span></label><input id="fts-name" name="name" type="text" required maxlength="50" autocomplete="name"></div>
+<div class="fts-field"><label for="fts-phone">電話 <span class="fts-req">*</span></label><input id="fts-phone" name="phone" type="tel" required maxlength="30" autocomplete="tel"></div>
+<div class="fts-field"><label for="fts-company">公司名稱 <span class="fts-req">*</span></label><input id="fts-company" name="company" type="text" required maxlength="100" autocomplete="organization"></div>
+<div class="fts-field"><label for="fts-title">職稱 <span class="fts-req">*</span></label><input id="fts-title" name="title" type="text" required maxlength="50" autocomplete="organization-title"></div>
+<div class="fts-field"><label for="fts-email">Email <span class="fts-req">*</span></label><input id="fts-email" name="email" type="email" required maxlength="254" autocomplete="email"></div>
+<div class="fts-hp" aria-hidden="true"><label>這一格請留空<input name="hp_check" type="text" tabindex="-1" autocomplete="off"></label></div>
+<button class="fts-submit" type="submit">送出</button>
+</form>
+</div>

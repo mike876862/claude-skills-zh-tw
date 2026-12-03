@@ -1,0 +1,92 @@
+<!-- form-to-sheet 表單：整段貼進 WordPress 的「自訂 HTML」區塊。要改的只有 data-endpoint、data-next 和欄位。這段刻意不留空行，請保持。 -->
+<div class="fts-wrap">
+<style>
+.fts-wrap{max-width:560px;margin:0 auto}
+.fts-form{display:block;font:inherit}
+.fts-field{margin:0 0 18px}
+.fts-field label{display:block;margin:0 0 6px;font-weight:600}
+.fts-req{color:#c0392b}
+.fts-field input:not([type=checkbox]):not([type=radio]),.fts-field textarea,.fts-field select{box-sizing:border-box;width:100%;padding:12px 14px;font:inherit;font-size:16px;color:inherit;background:#fff;border:1px solid #c4c7c5;border-radius:8px}
+.fts-field input:focus,.fts-field textarea:focus,.fts-field select:focus{outline:2px solid #1a73e8;outline-offset:1px;border-color:#1a73e8}
+.fts-check label{display:flex;gap:8px;align-items:flex-start;margin:0 0 8px;font-weight:400}
+.fts-check input{flex:none;width:auto;margin-top:.35em}
+.fts-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.fts-submit{box-sizing:border-box;width:100%;padding:14px 20px;font:inherit;font-size:17px;font-weight:700;color:#fff;background:#1a73e8;border:0;border-radius:8px;cursor:pointer}
+.fts-submit:disabled{opacity:.55;cursor:not-allowed}
+.fts-status{min-height:1.5em;margin:12px 0 0;font-size:15px}
+.fts-status.fts-error{color:#c0392b}
+.fts-status a{margin-left:6px}
+</style>
+<form class="fts-form" data-form-to-sheet data-endpoint="" data-next="" action="#" method="post">
+<div class="fts-field"><label for="fts-name">姓名 <span class="fts-req">*</span></label><input id="fts-name" name="name" type="text" required maxlength="50" autocomplete="name"></div>
+<div class="fts-field"><label for="fts-phone">電話 <span class="fts-req">*</span></label><input id="fts-phone" name="phone" type="tel" required maxlength="30" autocomplete="tel"></div>
+<div class="fts-field"><label for="fts-company">公司名稱 <span class="fts-req">*</span></label><input id="fts-company" name="company" type="text" required maxlength="100" autocomplete="organization"></div>
+<div class="fts-field"><label for="fts-title">職稱 <span class="fts-req">*</span></label><input id="fts-title" name="title" type="text" required maxlength="50" autocomplete="organization-title"></div>
+<div class="fts-field"><label for="fts-email">Email <span class="fts-req">*</span></label><input id="fts-email" name="email" type="email" required maxlength="254" autocomplete="email"></div>
+<div class="fts-hp" aria-hidden="true"><label>這一格請留空<input name="hp_check" type="text" tabindex="-1" autocomplete="off"></label></div>
+<button class="fts-submit" type="submit" disabled>送出</button>
+<p class="fts-status" role="status" aria-live="polite">表單載入中。如果這行字一直沒有消失，代表表單沒有啟動，資料送不出去。</p>
+</form>
+<script>
+(function(){
+var MESSAGES={MISSING:'還有必填的欄位沒有填。',TOO_LONG:'有一格的字數太多了，請縮短一點。',BAD_EMAIL:'Email 格式看起來不對，請再確認一次。',INVALID_INPUT:'資料格式有問題，請檢查後再送一次。',BUSY:'現在同時送出的人比較多，請過幾秒再按一次。',RATE_LIMITED:'今天的收件量已滿，請明天再試。',NOT_SET_UP:'表單後台還沒設定好，資料沒有送出。',UNAVAILABLE:'系統暫時有狀況，資料沒有送出，請稍後再試。'};
+var ENDPOINT_OK=/^https:\/\/|^http:\/\/(127\.0\.0\.1|localhost)[:\/]/;
+function init(form){
+if(form.getAttribute('data-fts-ready'))return;
+form.setAttribute('data-fts-ready','1');
+var button=form.querySelector('[type="submit"]');
+var status=form.querySelector('.fts-status');
+var label=button?button.textContent:'';
+var busy=false;
+function say(text,isError){if(!status)return;status.textContent=text;status.className='fts-status'+(isError?' fts-error':'');}
+function unlock(){busy=false;if(button){button.disabled=false;button.textContent=label;}}
+function done(next){
+form.reset();
+if(button)button.textContent='已送出';
+if(/^www\./i.test(next))next='https://'+next;
+if(!next){say('已收到，謝謝你。',false);return;}
+say('已收到，正在前往下一頁。',false);
+if(status){var link=document.createElement('a');link.href=next;link.target='_top';link.textContent='沒有自動跳轉請點這裡';status.appendChild(link);}
+try{(form.getAttribute('data-target')==='top'?window.top:window).location.href=next;}catch(blocked){/* 被瀏覽器擋下時，訪客還能點上面那個連結 */}
+}
+if(button)button.disabled=false;
+say('',false);
+/* 訪客從下一頁按「上一頁」回來時，把按鈕恢復成可以再送出的狀態。 */
+window.addEventListener('pageshow',function(event){if(event.persisted){unlock();say('',false);}});
+form.addEventListener('submit',function(event){
+event.preventDefault();
+if(busy)return;
+var endpoint=(form.getAttribute('data-endpoint')||'').trim();
+var next=(form.getAttribute('data-next')||'').trim();
+if(!ENDPOINT_OK.test(endpoint)){say('表單還沒接上收件網址，資料沒有送出。',true);return;}
+var data={};
+new FormData(form).forEach(function(value,key){if(typeof value!=='string')return;data[key]=Object.prototype.hasOwnProperty.call(data,key)?data[key]+'、'+value:value;});
+data._page=location.origin+location.pathname;
+busy=true;
+if(button){button.disabled=true;button.textContent='送出中…';}
+say('',false);
+var controller=typeof AbortController==='function'?new AbortController():null;
+var timer=setTimeout(function(){if(controller)controller.abort();},45000);
+/* 一定要用 text/plain，而且不能用 no-cors，否則讀不到 Google 的回應，就無法確認資料有沒有存進去。 */
+fetch(endpoint,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify(data),credentials:'omit',redirect:'follow',signal:controller?controller.signal:undefined})
+.then(function(response){return response.json();})
+.then(function(result){
+clearTimeout(timer);
+if(!result||result.ok!==true){var rejected=new Error('rejected');rejected.code=(result&&result.code)||'UNAVAILABLE';rejected.field=(result&&result.field)||'';throw rejected;}
+done(next);
+})
+.catch(function(error){
+clearTimeout(timer);
+var known=error&&error.code;
+say(known?(MESSAGES[error.code]||MESSAGES.UNAVAILABLE):'目前無法確認有沒有送出成功。請檢查網路，稍等一下再送一次。',true);
+unlock();
+if(known&&error.field){var target=form.querySelector('[name="'+error.field+'"]');if(target)target.focus();}
+});
+});
+}
+function boot(){var forms=document.querySelectorAll('form[data-form-to-sheet]');for(var i=0;i<forms.length;i++)init(forms[i]);}
+boot();
+document.addEventListener('DOMContentLoaded',boot);
+})();
+</script>
+</div>
