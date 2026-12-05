@@ -16,7 +16,7 @@
 ## 安裝
 
 ```bash
-git clone https://github.com/<你的帳號>/claude-skills-zh-tw.git
+git clone https://github.com/mike876862/claude-skills-zh-tw.git
 mkdir -p ~/.claude/skills
 cp -R claude-skills-zh-tw/skills/<技能名> ~/.claude/skills/
 ```
